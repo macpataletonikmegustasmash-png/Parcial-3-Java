@@ -115,6 +115,19 @@ public class DoublyLinkedList<T> {
         return true;
     }
 
+    // (NUEVO) Cambia el dato de un nodo por otro sin mover los enlaces; regresa false si no lo encuentra
+    public boolean replace(T actual, T nuevo) {
+        DoublyNode<T> current = head;
+        while (current != null) {
+            if (current.getData().equals(actual)) {
+                current.setData(nuevo);
+                return true;
+            }
+            current = current.getNext();
+        }
+        return false;
+    }
+
     // "Vacía la lista"
     public void clear() {
         head = null;

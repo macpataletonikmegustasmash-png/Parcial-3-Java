@@ -1,11 +1,10 @@
 package com.example.parcial3.dto;
 
+// Lo que manda el cliente para crear o editar un registro de Donadores. No lleva id.
 public record CreateDonadorRequest(
-        String nombre,
-        String apellido,
         String tipoDonador,
-        String telefono,
-        String correo,
-        String direccion
+        String calleDonador,
+        int numeroDonador,
+        int cpDonador
 ) {
 }

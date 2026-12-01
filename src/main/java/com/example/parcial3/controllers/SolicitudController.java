@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,28 +32,33 @@ public class SolicitudController {
         return solicitudService.listar();
     }
 
-    @GetMapping("/pendientes")
-    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
-    public List<Solicitud> listarPendientes() {
-        return solicitudService.listarPendientes();
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<Solicitud> buscarPorId(@PathVariable int id) {
-        Solicitud solicitud = solicitudService.buscarPorId(id);
-        if (solicitud == null) {
+        Solicitud registro = solicitudService.buscarPorId(id);
+        if (registro == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(solicitud);
+        return ResponseEntity.ok(registro);
     }
 
     @PostMapping
     public ResponseEntity<Solicitud> crear(@RequestBody CreateSolicitudRequest datos) {
-        if (datos.motivo() == null || datos.motivo().isBlank()) {
-            return ResponseEntity.badRequest().build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(solicitudService.crear(datos));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Solicitud> actualizar(@PathVariable int id, @RequestBody CreateSolicitudRequest datos) {
+        Solicitud actualizado = solicitudService.actualizar(id, datos);
+        if (actualizado == null) {
+            return ResponseEntity.notFound().build();
         }
-        Solicitud nueva = solicitudService.crear(datos);
-        return ResponseEntity.status(HttpStatus.CREATED).body(nueva);
+        return ResponseEntity.ok(actualizado);
+    }
+
+    @GetMapping("/pendientes")
+    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
+    public List<Solicitud> listarPendientes() {
+        return solicitudService.listarPendientes();
     }
 
     @PostMapping("/atender")

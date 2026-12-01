@@ -2,14 +2,13 @@ package com.example.parcial3.controllers;
 
 import com.example.parcial3.dto.CreateComponenteRequest;
 import com.example.parcial3.models.Componente;
-import com.example.parcial3.security.RequiereRol;
-import com.example.parcial3.security.Roles;
 import com.example.parcial3.services.ComponenteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,32 +21,38 @@ public class ComponenteController {
 
     private final ComponenteService componenteService;
 
+    // Inyección de dependencias por constructor: Spring nos pasa los services
     public ComponenteController(ComponenteService componenteService) {
         this.componenteService = componenteService;
     }
 
+    // GET /api/componentes -> 200 con la lista (vacía si no hay registros)
     @GetMapping
     public List<Componente> listar() {
         return componenteService.listar();
     }
 
+    // GET /api/componentes/{id} -> 200 con el registro, o 404 si no existe
     @GetMapping("/{id}")
     public ResponseEntity<Componente> buscarPorId(@PathVariable int id) {
-        Componente componente = componenteService.buscarPorId(id);
-        if (componente == null) {
+        Componente registro = componenteService.buscarPorId(id);
+        if (registro == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(componente);
+        return ResponseEntity.ok(registro);
     }
 
     @PostMapping
-    @RequiereRol({Roles.ADMIN, Roles.TECNICO})
     public ResponseEntity<Componente> crear(@RequestBody CreateComponenteRequest datos) {
-        if (datos.nombreComponente() == null || datos.nombreComponente().isBlank()
-                || datos.precio() < 0 || datos.existencia() < 0) {
-            return ResponseEntity.badRequest().build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(componenteService.crear(datos));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Componente> actualizar(@PathVariable int id, @RequestBody CreateComponenteRequest datos) {
+        Componente actualizado = componenteService.actualizar(id, datos);
+        if (actualizado == null) {
+            return ResponseEntity.notFound().build();
         }
-        Componente nuevo = componenteService.crear(datos);
-        return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
+        return ResponseEntity.ok(actualizado);
     }
 }

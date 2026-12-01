@@ -4,7 +4,7 @@ import com.example.parcial3.dto.LoginRequest;
 import com.example.parcial3.dto.LoginResponse;
 import com.example.parcial3.dto.RegistroRequest;
 import com.example.parcial3.dto.UsuarioResponse;
-import com.example.parcial3.models.Usuario;
+import com.example.parcial3.models.Cuenta;
 import com.example.parcial3.repositories.UsuarioRepository;
 import com.example.parcial3.security.Roles;
 import org.springframework.http.HttpStatus;
@@ -42,7 +42,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email");
         }
 
-        Usuario nuevo = usuarios.crear(nombre, correo, encoder.encode(password), rol);
+        Cuenta nuevo = usuarios.crear(nombre, correo, encoder.encode(password), rol);
         return UsuarioResponse.de(nuevo);
     }
 
@@ -50,7 +50,7 @@ public class AuthService {
         String correo = request.email().trim();
         String password = request.password();
 
-        Usuario usuario = usuarios.buscarPorCorreo(correo)
+        Cuenta usuario = usuarios.buscarPorCorreo(correo)
                 .filter(u -> encoder.matches(password, u.contrasenaUsuario()))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED, "Email o password incorrectos"));

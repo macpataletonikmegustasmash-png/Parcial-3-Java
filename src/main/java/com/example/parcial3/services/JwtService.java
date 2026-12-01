@@ -6,7 +6,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.parcial3.dto.UsuarioToken;
-import com.example.parcial3.models.Usuario;
+import com.example.parcial3.models.Cuenta;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,7 +30,7 @@ public class JwtService {
         this.horasDeVida = horasDeVida;
     }
 
-    public String crearToken(Usuario usuario) {
+    public String crearToken(Cuenta usuario) {
         Instant ahora = Instant.now();
         return JWT.create()
                 .withSubject(String.valueOf(usuario.id()))

@@ -2,81 +2,88 @@ package com.example.parcial3.services;
 
 import com.example.parcial3.dto.CreateSolicitudRequest;
 import com.example.parcial3.models.Solicitud;
-import com.example.parcial3.structures.DoublyLinkedList;
 import com.example.parcial3.structures.LinkedQueue;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class SolicitudService {
+public class SolicitudService extends ServicioEnMemoria<Solicitud> {
 
     private static final String PENDIENTE = "Pendiente";
+    private static final String APROBADA = "Aprobada";
 
-    private final DoublyLinkedList<Solicitud> solicitudes = new DoublyLinkedList<>();
+    private final BeneficiarioService beneficiarioService;
 
-    private final LinkedQueue<Solicitud> pendientes = new LinkedQueue<>();
+    private final LinkedQueue<Integer> pendientes = new LinkedQueue<>();
 
-    private int siguienteId = 1;
-
-    // Registros de ejemplo: una ya atendida y dos esperando en la cola
-    public SolicitudService() {
-        solicitudes.insertLast(new Solicitud(siguienteId++, LocalDate.of(2026, 10, 20),
-                "No tiene computadora para sus clases", "Clases virtuales", "Alta", "Atendida",
-                "Se le asignó una laptop Dell", 1));
-        agregar(new Solicitud(siguienteId++, LocalDate.of(2026, 11, 3),
-                "Necesita equipo para practicar programación", "Programación", "Media", PENDIENTE, "", 2));
-        agregar(new Solicitud(siguienteId++, LocalDate.of(2026, 11, 8),
-                "Su teléfono dejó de funcionar", "Actividades administrativas", "Baja", PENDIENTE, "", 3));
+    public SolicitudService(BeneficiarioService beneficiarioService) {
+        this.beneficiarioService = beneficiarioService;
+        formar(new Solicitud(nuevoId(), 1, LocalDate.parse("2026-09-25"), "Los alumnos no cuentan con dispositivos para clases digitales", "Clases en el salón", "Alta", "Aprobada", "Requieren 30 tabletas para un grupo completo"));
+        formar(new Solicitud(nuevoId(), 2, LocalDate.parse("2026-09-28"), "Los equipos del taller son obsoletos", "Taller de informática", "Alta", "Aprobada", "Requieren 3 laptops"));
+        formar(new Solicitud(nuevoId(), 3, LocalDate.parse("2026-09-30"), "No cuentan con equipos para sus cursos", "Capacitación comunitaria", "Media", "Aprobada", "Requieren 2 laptops"));
+        formar(new Solicitud(nuevoId(), 4, LocalDate.parse("2026-10-10"), "No tiene computadora en casa", "Tareas escolares", "Media", "Aprobada", "Ninguna"));
+        formar(new Solicitud(nuevoId(), 5, LocalDate.parse("2026-10-12"), "Los equipos de consulta están dañados", "Consulta pública", "Baja", "Aprobada", "Esperan computadoras de escritorio reparadas"));
     }
 
-    public List<Solicitud> listar() {
-        return solicitudes.toList();
+    public Solicitud crear(CreateSolicitudRequest datos) {
+        validar(datos);
+        return formar(new Solicitud(nuevoId(), datos.idBeneficiario(), datos.fechaSolicitud(), datos.motivoSolicitud(), datos.usoDestinadoSolicitud(), datos.prioridadSolicitud(), datos.estadoSolicitud(), datos.observacionesSolicitud()));
+    }
+
+    public Solicitud actualizar(int id, CreateSolicitudRequest datos) {
+        Solicitud actual = buscarPorId(id);
+        if (actual == null) {
+            return null;
+        }
+        validar(datos);
+        Solicitud editada = reemplazar(id, new Solicitud(id, datos.idBeneficiario(), datos.fechaSolicitud(), datos.motivoSolicitud(), datos.usoDestinadoSolicitud(), datos.prioridadSolicitud(), datos.estadoSolicitud(), datos.observacionesSolicitud()));
+
+        if (PENDIENTE.equals(editada.estadoSolicitud()) && !PENDIENTE.equals(actual.estadoSolicitud())) {
+            pendientes.enqueue(id);
+        }
+        return editada;
     }
 
     public List<Solicitud> listarPendientes() {
-        return pendientes.toList();
+        List<Solicitud> resultado = new ArrayList<>();
+        for (Integer id : pendientes.toList()) {
+            Solicitud solicitud = buscarPorId(id);
+            if (solicitud != null && PENDIENTE.equals(solicitud.estadoSolicitud())) {
+                resultado.add(solicitud);
+            }
+        }
+        return resultado;
     }
 
-    public Solicitud buscarPorId(int id) {
-        for (Solicitud solicitud : solicitudes.toList()) {
-            if (solicitud.id() == id) {
-                return solicitud;
+    public Solicitud atenderSiguiente() {
+        while (!pendientes.isEmpty()) {
+            Solicitud siguiente = buscarPorId(pendientes.dequeue());
+            if (siguiente != null && PENDIENTE.equals(siguiente.estadoSolicitud())) {
+                return reemplazar(siguiente.id(), new Solicitud(siguiente.id(), siguiente.idBeneficiario(),
+                        siguiente.fechaSolicitud(), siguiente.motivoSolicitud(), siguiente.usoDestinadoSolicitud(),
+                        siguiente.prioridadSolicitud(), APROBADA, siguiente.observacionesSolicitud()));
             }
         }
         return null;
     }
 
-    // Toda solicitud nueva entra con la fecha de hoy, como "Pendiente".
-    public Solicitud crear(CreateSolicitudRequest datos) {
-        Solicitud nueva = new Solicitud(siguienteId++, LocalDate.now(), datos.motivo(), datos.usoDestinado(),
-                datos.prioridad(), PENDIENTE, datos.observaciones(), datos.idBeneficiario());
-        agregar(nueva);
-        return nueva;
-    }
-
-    // Saca la primera de la cola (la que lleva más tiempo esperando) y la marca como "Atendida".
-    // Regresa null si no hay solicitudes pendientes.
-    public Solicitud atenderSiguiente() {
-        if (pendientes.isEmpty()) {
-            return null;
+    private Solicitud formar(Solicitud solicitud) {
+        agregar(solicitud);
+        if (PENDIENTE.equals(solicitud.estadoSolicitud())) {
+            pendientes.enqueue(solicitud.id());
         }
-        Solicitud siguiente = pendientes.dequeue();
-
-        // Un record no se puede modificar: se crea una copia con el estado nuevo
-        Solicitud atendida = new Solicitud(siguiente.id(), siguiente.fechaSolicitud(), siguiente.motivo(),
-                siguiente.usoDestinado(), siguiente.prioridad(), "Atendida", siguiente.observaciones(),
-                siguiente.idBeneficiario());
-
-        // En la lista general se cambia la versión vieja por la atendida
-        solicitudes.remove(siguiente);
-        solicitudes.insertLast(atendida);
-        return atendida;
+        return solicitud;
     }
 
-    private void agregar(Solicitud solicitud) {
-        solicitudes.insertLast(solicitud);
-        pendientes.enqueue(solicitud);
+    private void validar(CreateSolicitudRequest datos) {
+        exigir(datos.fechaSolicitud() != null, "El campo fechaSolicitud es obligatorio");
+        exigirTexto(datos.motivoSolicitud(), "motivoSolicitud");
+        exigirTexto(datos.usoDestinadoSolicitud(), "usoDestinadoSolicitud");
+        exigirTexto(datos.prioridadSolicitud(), "prioridadSolicitud");
+        exigirTexto(datos.estadoSolicitud(), "estadoSolicitud");
+        exigir(beneficiarioService.buscarPorId(datos.idBeneficiario()) != null, "No existe el registro con ID_beneficiario " + datos.idBeneficiario());
     }
 }

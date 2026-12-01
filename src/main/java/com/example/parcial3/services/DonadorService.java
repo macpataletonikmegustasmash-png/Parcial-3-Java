@@ -2,42 +2,39 @@ package com.example.parcial3.services;
 
 import com.example.parcial3.dto.CreateDonadorRequest;
 import com.example.parcial3.models.Donador;
-import com.example.parcial3.structures.DoublyLinkedList;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
+// Guarda los registros de Donadores en memoria, dentro de la lista doblemente ligada de ServicioEnMemoria.
 @Service
-public class DonadorService {
-    private final DoublyLinkedList<Donador> donadores = new DoublyLinkedList<>();
-    private int siguienteId = 1;
+public class DonadorService extends ServicioEnMemoria<Donador> {
 
+    // Inyección por constructor; empieza con los registros del script.
     public DonadorService() {
-        donadores.insertLast(new Donador(siguienteId++, "Carlos", "Méndez", "Persona", "2221112233",
-                "carlos.mendez@correo.mx", "Calle 5 de Mayo 120, Centro"));
-        donadores.insertLast(new Donador(siguienteId++, "Tech Solutions", "S.A. de C.V.", "Empresa", "2223456789",
-                "contacto@techsolutions.mx", "Av. Juárez 2500, La Paz"));
-        donadores.insertLast(new Donador(siguienteId++, "María", "González", "Persona", "2224445566",
-                "maria.gonzalez@correo.mx", "Privada Las Flores 18, San José"));
-    }
-
-    public List<Donador> listar() {
-        return donadores.toList();
-    }
-
-    public Donador buscarPorId(int id) {
-        for (Donador donador : donadores.toList()) {
-            if (donador.id() == id) {
-                return donador;
-            }
-        }
-        return null;
+        agregar(new Donador(nuevoId(), "Empresa", "Blvd. Hermanos Serdán", 2653, 72140));
+        agregar(new Donador(nuevoId(), "Persona", "Calle 5 de Mayo", 120, 72000));
+        agregar(new Donador(nuevoId(), "Institución", "Av. 40 Pte.", 3144, 72000));
+        agregar(new Donador(nuevoId(), "Empresa", "Av. Juárez", 2915, 72160));
+        agregar(new Donador(nuevoId(), "Persona", "Av. Reforma", 512, 72000));
     }
 
     public Donador crear(CreateDonadorRequest datos) {
-        Donador nuevo = new Donador(siguienteId++, datos.nombre(), datos.apellido(), datos.tipoDonador(),
-                datos.telefono(), datos.correo(), datos.direccion());
-        donadores.insertLast(nuevo);
-        return nuevo;
+        validar(datos);
+        return agregar(new Donador(nuevoId(), datos.tipoDonador(), datos.calleDonador(), datos.numeroDonador(), datos.cpDonador()));
+    }
+
+    // Regresa null si el id no existe (el controller responde 404)
+    public Donador actualizar(int id, CreateDonadorRequest datos) {
+        if (buscarPorId(id) == null) {
+            return null;
+        }
+        validar(datos);
+        return reemplazar(id, new Donador(id, datos.tipoDonador(), datos.calleDonador(), datos.numeroDonador(), datos.cpDonador()));
+    }
+
+    // Revisa obligatorios; si algo falla responde 400 con el mensaje
+    private void validar(CreateDonadorRequest datos) {
+        exigirTexto(datos.tipoDonador(), "tipoDonador");
+        exigirTexto(datos.calleDonador(), "calleDonador");
+        exigir(datos.cpDonador() >= 10000 && datos.cpDonador() <= 99999, "El código postal debe tener 5 dígitos");
     }
 }

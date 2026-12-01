@@ -1,12 +1,12 @@
 package com.example.parcial3.dto;
 
-// Lo que manda el cliente para registrar un componente (va  sin id).
+// Lo que manda el cliente para crear o editar un registro de Componentes. No lleva id.
 public record CreateComponenteRequest(
         String nombreComponente,
-        String marca,
-        String modelo,
-        String descripcion,
-        double precio,
-        int existencia
+        String marcaComponente,
+        String modeloComponente,
+        String descripcionComponente,
+        int precioComponente,
+        String existenciaComponente
 ) {
 }

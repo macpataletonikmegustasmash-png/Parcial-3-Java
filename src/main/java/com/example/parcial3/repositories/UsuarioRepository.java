@@ -1,6 +1,6 @@
 package com.example.parcial3.repositories;
 
-import com.example.parcial3.models.Usuario;
+import com.example.parcial3.models.Cuenta;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -16,8 +16,8 @@ public class UsuarioRepository {
         this.jdbc = jdbc;
     }
 
-    // El orden debe ser el mismo que el del record Usuario
-    private static final RowMapper<Usuario> MAPPER = (rs, fila) -> new Usuario(
+    // El orden debe ser el mismo que el del record Cuenta
+    private static final RowMapper<Cuenta> MAPPER = (rs, fila) -> new Cuenta(
             rs.getInt("ID_usuario"),
             rs.getString("nombreUsuario"),
             rs.getString("correoUsuario"),
@@ -34,11 +34,11 @@ public class UsuarioRepository {
             JOIN roles r ON r.ID_rol = u.ID_rol
             """;
 
-    public Optional<Usuario> buscarPorId(int id) {
+    public Optional<Cuenta> buscarPorId(int id) {
         return jdbc.query(SELECT + " WHERE u.ID_usuario = ?", MAPPER, id).stream().findFirst();
     }
 
-    public Optional<Usuario> buscarPorCorreo(String correo) {
+    public Optional<Cuenta> buscarPorCorreo(String correo) {
         return jdbc.query(SELECT + " WHERE LOWER(u.correoUsuario) = LOWER(?)", MAPPER, correo).stream().findFirst();
     }
 
@@ -52,7 +52,7 @@ public class UsuarioRepository {
         return jdbc.queryForObject(sql, Integer.class, rol) > 0;
     }
 
-    public Usuario crear(String nombre, String correo, String contrasenaHash, String rol) {
+    public Cuenta crear(String nombre, String correo, String contrasenaHash, String rol) {
         String sql = """
                 INSERT INTO usuarios (nombreUsuario, correoUsuario, contrasenaUsuario, ID_rol)
                 VALUES (?, ?, ?, (SELECT ID_rol FROM roles WHERE nombreRol = ?))

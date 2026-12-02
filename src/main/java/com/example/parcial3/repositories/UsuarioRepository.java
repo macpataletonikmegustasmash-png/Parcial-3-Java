@@ -24,12 +24,12 @@ public class UsuarioRepository {
             rs.getString("contrasenaUsuario"),
             rs.getString("telefonoUsuario"),
             rs.getTimestamp("fechaRegistroUsuario").toLocalDateTime().toLocalDate(),
-            rs.getString("estado"),
+            rs.getString("estadoUsuario"),
             rs.getString("nombreRol"));
 
     private static final String SELECT = """
             SELECT u.ID_usuario, u.nombreUsuario, u.correoUsuario, u.contrasenaUsuario,
-                   u.telefonoUsuario, u.fechaRegistroUsuario, u.estado, r.nombreRol
+                   u.telefonoUsuario, u.fechaRegistroUsuario, u.estadoUsuario, r.nombreRol
             FROM usuarios u
             JOIN roles r ON r.ID_rol = u.ID_rol
             """;

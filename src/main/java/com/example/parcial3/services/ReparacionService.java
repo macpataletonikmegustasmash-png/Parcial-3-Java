@@ -8,14 +8,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Lógica del módulo Reparaciones: valida los datos y le pide al repository que los guarde en la base de datos.
 @Service
 public class ReparacionService extends ServicioBase {
 
     private final ReparacionRepository reparacionRepository;
     private final DiagnosticoRepository diagnosticoRepository;
 
-    // Inyección por constructor (también los repositories de las llaves foráneas para validarlas)
     public ReparacionService(ReparacionRepository reparacionRepository, DiagnosticoRepository diagnosticoRepository) {
         this.reparacionRepository = reparacionRepository;
         this.diagnosticoRepository = diagnosticoRepository;
@@ -25,12 +23,14 @@ public class ReparacionService extends ServicioBase {
         return reparacionRepository.listar();
     }
 
-    // Regresa null si no existe (el controller responde 404)
     public Reparacion buscarPorId(int id) {
-        return reparacionRepository.buscarPorId(id);
+        Reparacion reparacion = reparacionRepository.buscarPorId(id);
+        exigirExiste(reparacion, "No existe la reparación " + id);
+        return reparacion;
     }
 
     public List<Reparacion> listarPorDiagnostico(int idDiagnostico) {
+        exigirExiste(diagnosticoRepository.buscarPorId(idDiagnostico), "No existe el diagnóstico " + idDiagnostico);
         return reparacionRepository.listarPorDiagnostico(idDiagnostico);
     }
 
@@ -39,20 +39,13 @@ public class ReparacionService extends ServicioBase {
         return reparacionRepository.crear(datos);
     }
 
-    // Regresa null si el id no existe (el controller responde 404)
     public Reparacion actualizar(int id, CreateReparacionRequest datos) {
-        if (reparacionRepository.buscarPorId(id) == null) {
-            return null;
-        }
+        buscarPorId(id);
         validar(datos);
         return reparacionRepository.actualizar(id, datos);
     }
 
-    // Revisa obligatorios y que las llaves foráneas existan (como una FOREIGN KEY); si algo falla responde 400
     private void validar(CreateReparacionRequest datos) {
-        exigir(datos.fechaInicioReparacion() != null, "El campo fechaInicioReparacion es obligatorio");
-        exigirTexto(datos.descripcionReparacion(), "descripcionReparacion");
-        exigirTexto(datos.estadoReparacion(), "estadoReparacion");
-        exigir(diagnosticoRepository.buscarPorId(datos.idDiagnostico()) != null, "No existe el registro con ID_diagnostico " + datos.idDiagnostico());
+        exigir(diagnosticoRepository.buscarPorId(datos.idDiagnostico()) != null, "No existe el diagnóstico " + datos.idDiagnostico());
     }
 }

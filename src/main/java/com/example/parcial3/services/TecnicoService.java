@@ -7,13 +7,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Lógica del módulo Tecnicos: valida los datos y le pide al repository que los guarde en la base de datos.
 @Service
 public class TecnicoService extends ServicioBase {
 
     private final TecnicoRepository tecnicoRepository;
 
-    // Inyección por constructor
     public TecnicoService(TecnicoRepository tecnicoRepository) {
         this.tecnicoRepository = tecnicoRepository;
     }
@@ -22,28 +20,18 @@ public class TecnicoService extends ServicioBase {
         return tecnicoRepository.listar();
     }
 
-    // Regresa null si no existe (el controller responde 404)
     public Tecnico buscarPorId(int id) {
-        return tecnicoRepository.buscarPorId(id);
+        Tecnico tecnico = tecnicoRepository.buscarPorId(id);
+        exigirExiste(tecnico, "No existe el técnico " + id);
+        return tecnico;
     }
 
     public Tecnico crear(CreateTecnicoRequest datos) {
-        validar(datos);
         return tecnicoRepository.crear(datos);
     }
 
-    // Regresa null si el id no existe (el controller responde 404)
     public Tecnico actualizar(int id, CreateTecnicoRequest datos) {
-        if (tecnicoRepository.buscarPorId(id) == null) {
-            return null;
-        }
-        validar(datos);
+        buscarPorId(id);
         return tecnicoRepository.actualizar(id, datos);
-    }
-
-    // Revisa obligatorios; si algo falla responde 400
-    private void validar(CreateTecnicoRequest datos) {
-        exigirTexto(datos.especialidadTecnico(), "especialidadTecnico");
-        exigirTexto(datos.disponibilidadTecnico(), "disponibilidadTecnico");
     }
 }

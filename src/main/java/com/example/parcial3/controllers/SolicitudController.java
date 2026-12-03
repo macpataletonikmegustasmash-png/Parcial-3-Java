@@ -5,6 +5,7 @@ import com.example.parcial3.models.Solicitud;
 import com.example.parcial3.security.RequiereRol;
 import com.example.parcial3.security.Roles;
 import com.example.parcial3.services.SolicitudService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,26 +34,18 @@ public class SolicitudController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Solicitud> buscarPorId(@PathVariable int id) {
-        Solicitud registro = solicitudService.buscarPorId(id);
-        if (registro == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(registro);
+    public Solicitud buscarPorId(@PathVariable int id) {
+        return solicitudService.buscarPorId(id);
     }
 
     @PostMapping
-    public ResponseEntity<Solicitud> crear(@RequestBody CreateSolicitudRequest datos) {
+    public ResponseEntity<Solicitud> crear(@Valid @RequestBody CreateSolicitudRequest datos) {
         return ResponseEntity.status(HttpStatus.CREATED).body(solicitudService.crear(datos));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Solicitud> actualizar(@PathVariable int id, @RequestBody CreateSolicitudRequest datos) {
-        Solicitud actualizado = solicitudService.actualizar(id, datos);
-        if (actualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(actualizado);
+    public Solicitud actualizar(@PathVariable int id, @Valid @RequestBody CreateSolicitudRequest datos) {
+        return solicitudService.actualizar(id, datos);
     }
 
     @GetMapping("/pendientes")
@@ -63,11 +56,7 @@ public class SolicitudController {
 
     @PostMapping("/atender")
     @RequiereRol({Roles.ADMIN, Roles.TECNICO})
-    public ResponseEntity<Solicitud> atenderSiguiente() {
-        Solicitud atendida = solicitudService.atenderSiguiente();
-        if (atendida == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(atendida);
+    public Solicitud atenderSiguiente() {
+        return solicitudService.atenderSiguiente();
     }
 }

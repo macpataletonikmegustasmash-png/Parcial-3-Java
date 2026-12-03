@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Lógica del módulo Diagnosticos: valida los datos y le pide al repository que los guarde en la base de datos.
 @Service
 public class DiagnosticoService extends ServicioBase {
 
@@ -17,7 +16,6 @@ public class DiagnosticoService extends ServicioBase {
     private final TecnicoRepository tecnicoRepository;
     private final EquipoRepository equipoRepository;
 
-    // Inyección por constructor (también los repositories de las llaves foráneas para validarlas)
     public DiagnosticoService(DiagnosticoRepository diagnosticoRepository, TecnicoRepository tecnicoRepository, EquipoRepository equipoRepository) {
         this.diagnosticoRepository = diagnosticoRepository;
         this.tecnicoRepository = tecnicoRepository;
@@ -28,9 +26,10 @@ public class DiagnosticoService extends ServicioBase {
         return diagnosticoRepository.listar();
     }
 
-    // Regresa null si no existe (el controller responde 404)
     public Diagnostico buscarPorId(int id) {
-        return diagnosticoRepository.buscarPorId(id);
+        Diagnostico diagnostico = diagnosticoRepository.buscarPorId(id);
+        exigirExiste(diagnostico, "No existe el diagnóstico " + id);
+        return diagnostico;
     }
 
     public Diagnostico crear(CreateDiagnosticoRequest datos) {
@@ -38,22 +37,14 @@ public class DiagnosticoService extends ServicioBase {
         return diagnosticoRepository.crear(datos);
     }
 
-    // Regresa null si el id no existe (el controller responde 404)
     public Diagnostico actualizar(int id, CreateDiagnosticoRequest datos) {
-        if (diagnosticoRepository.buscarPorId(id) == null) {
-            return null;
-        }
+        buscarPorId(id);
         validar(datos);
         return diagnosticoRepository.actualizar(id, datos);
     }
 
-    // Revisa obligatorios y que las llaves foráneas existan (como una FOREIGN KEY); si algo falla responde 400
     private void validar(CreateDiagnosticoRequest datos) {
-        exigir(datos.fechaDiagnostico() != null, "El campo fechaDiagnostico es obligatorio");
-        exigirTexto(datos.problemaDiagnostico(), "problemaDiagnostico");
-        exigirTexto(datos.estadoDiagnostico(), "estadoDiagnostico");
-        exigirTexto(datos.reparacionDiagnostico(), "reparacionDiagnostico");
-        exigir(tecnicoRepository.buscarPorId(datos.idTecnico()) != null, "No existe el registro con ID_tecnico " + datos.idTecnico());
-        exigir(equipoRepository.buscarPorId(datos.idEquipo()) != null, "No existe el registro con ID_equipo " + datos.idEquipo());
+        exigir(tecnicoRepository.buscarPorId(datos.idTecnico()) != null, "No existe el técnico " + datos.idTecnico());
+        exigir(equipoRepository.buscarPorId(datos.idEquipo()) != null, "No existe el equipo " + datos.idEquipo());
     }
 }

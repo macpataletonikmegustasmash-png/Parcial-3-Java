@@ -2,44 +2,57 @@ package com.example.parcial3.services;
 
 import com.example.parcial3.dto.CreateEvaluacionRequest;
 import com.example.parcial3.models.Evaluacion;
+import com.example.parcial3.repositories.BeneficiarioRepository;
+import com.example.parcial3.repositories.DonacionRepository;
+import com.example.parcial3.repositories.EvaluacionRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.util.List;
 
+// Lógica del módulo Evaluaciones: valida los datos y le pide al repository que los guarde en la base de datos.
 @Service
-public class EvaluacionService extends ServicioEnMemoria<Evaluacion> {
+public class EvaluacionService extends ServicioBase {
 
-    private final DonacionService donacionService;
-    private final BeneficiarioService beneficiarioService;
+    private final EvaluacionRepository evaluacionRepository;
+    private final DonacionRepository donacionRepository;
+    private final BeneficiarioRepository beneficiarioRepository;
 
-    public EvaluacionService(DonacionService donacionService, BeneficiarioService beneficiarioService) {
-        this.donacionService = donacionService;
-        this.beneficiarioService = beneficiarioService;
-        agregar(new Evaluacion(nuevoId(), 1, 1, LocalDate.parse("2026-10-30"), "Funciona correctamente", "Las tabletas encienden bien y la batería dura toda la jornada", 10));
-        agregar(new Evaluacion(nuevoId(), 2, 2, LocalDate.parse("2026-11-13"), "Funciona correctamente", "Rendimiento adecuado para las prácticas del taller", 9));
-        agregar(new Evaluacion(nuevoId(), 2, 3, LocalDate.parse("2026-11-15"), "Funciona con fallas menores", "Una de las laptops hace ruido en el ventilador", 8));
-        agregar(new Evaluacion(nuevoId(), 3, 4, LocalDate.parse("2026-11-18"), "Funciona correctamente", "La pantalla y la batería nuevas funcionan bien", 9));
-        agregar(new Evaluacion(nuevoId(), 1, 1, LocalDate.parse("2026-11-25"), "Funciona con fallas menores", "Dos tabletas presentan falla en el puerto de carga", 8));
+    // Inyección por constructor (también los repositories de las llaves foráneas para validarlas)
+    public EvaluacionService(EvaluacionRepository evaluacionRepository, DonacionRepository donacionRepository, BeneficiarioRepository beneficiarioRepository) {
+        this.evaluacionRepository = evaluacionRepository;
+        this.donacionRepository = donacionRepository;
+        this.beneficiarioRepository = beneficiarioRepository;
+    }
+
+    public List<Evaluacion> listar() {
+        return evaluacionRepository.listar();
+    }
+
+    // Regresa null si no existe (el controller responde 404)
+    public Evaluacion buscarPorId(int id) {
+        return evaluacionRepository.buscarPorId(id);
     }
 
     public Evaluacion crear(CreateEvaluacionRequest datos) {
         validar(datos);
-        return agregar(new Evaluacion(nuevoId(), datos.idDonacion(), datos.idBeneficiario(), datos.fechaEvaluacion(), datos.estadoFuncionamientoEvaluacion(), datos.observacionesEvaluacion(), datos.calificacionEvaluacion()));
+        return evaluacionRepository.crear(datos);
     }
 
+    // Regresa null si el id no existe (el controller responde 404)
     public Evaluacion actualizar(int id, CreateEvaluacionRequest datos) {
-        if (buscarPorId(id) == null) {
+        if (evaluacionRepository.buscarPorId(id) == null) {
             return null;
         }
         validar(datos);
-        return reemplazar(id, new Evaluacion(id, datos.idDonacion(), datos.idBeneficiario(), datos.fechaEvaluacion(), datos.estadoFuncionamientoEvaluacion(), datos.observacionesEvaluacion(), datos.calificacionEvaluacion()));
+        return evaluacionRepository.actualizar(id, datos);
     }
 
+    // Revisa obligatorios y que las llaves foráneas existan (como una FOREIGN KEY); si algo falla responde 400
     private void validar(CreateEvaluacionRequest datos) {
         exigir(datos.fechaEvaluacion() != null, "El campo fechaEvaluacion es obligatorio");
         exigirTexto(datos.estadoFuncionamientoEvaluacion(), "estadoFuncionamientoEvaluacion");
-        exigir(donacionService.buscarPorId(datos.idDonacion()) != null, "No existe el registro con ID_donacion " + datos.idDonacion());
-        exigir(beneficiarioService.buscarPorId(datos.idBeneficiario()) != null, "No existe el registro con ID_beneficiario " + datos.idBeneficiario());
+        exigir(donacionRepository.buscarPorId(datos.idDonacion()) != null, "No existe el registro con ID_donacion " + datos.idDonacion());
+        exigir(beneficiarioRepository.buscarPorId(datos.idBeneficiario()) != null, "No existe el registro con ID_beneficiario " + datos.idBeneficiario());
         exigir(datos.calificacionEvaluacion() >= 1 && datos.calificacionEvaluacion() <= 10,
                 "La calificación debe ser del 1 al 10");
     }

@@ -11,5 +11,5 @@ public record Asignacion(
         LocalDate fechaEntregaAsignacion,
         String condicionesEntregaAsignacion,
         String estadoAsignacion
-) implements ConId {
+) {
 }

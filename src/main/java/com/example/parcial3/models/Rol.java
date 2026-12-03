@@ -7,5 +7,5 @@ public record Rol(
         String nombreRol,
         String descripcionRol,
         String estadoRol
-) implements ConId {
+) {
 }

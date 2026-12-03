@@ -12,5 +12,5 @@ public record Evaluacion(
         String estadoFuncionamientoEvaluacion,
         String observacionesEvaluacion,
         int calificacionEvaluacion
-) implements ConId {
+) {
 }

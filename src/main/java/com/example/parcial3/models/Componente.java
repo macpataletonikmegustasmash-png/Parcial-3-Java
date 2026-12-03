@@ -8,5 +8,5 @@ public record Componente(
         String descripcionComponente,
         int precioComponente,
         String existenciaComponente
-) implements ConId {
+) {
 }

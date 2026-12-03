@@ -1,10 +1,13 @@
 package com.example.parcial3.repositories;
 
 import com.example.parcial3.models.Cuenta;
+import com.example.parcial3.models.Usuario;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -16,14 +19,13 @@ public class UsuarioRepository {
         this.jdbc = jdbc;
     }
 
-    // El orden debe ser el mismo que el del record Cuenta
     private static final RowMapper<Cuenta> MAPPER = (rs, fila) -> new Cuenta(
             rs.getInt("ID_usuario"),
             rs.getString("nombreUsuario"),
             rs.getString("correoUsuario"),
             rs.getString("contrasenaUsuario"),
             rs.getString("telefonoUsuario"),
-            rs.getTimestamp("fechaRegistroUsuario").toLocalDateTime().toLocalDate(),
+            rs.getObject("fechaRegistroUsuario", LocalDate.class),
             rs.getString("estadoUsuario"),
             rs.getString("nombreRol"));
 
@@ -60,5 +62,59 @@ public class UsuarioRepository {
                 """;
         Integer id = jdbc.queryForObject(sql, Integer.class, nombre, correo, contrasenaHash, rol);
         return buscarPorId(id).orElseThrow();
+    }
+
+    public static final RowMapper<Usuario> MAPPER_USUARIO = (rs, fila) -> new Usuario(
+            rs.getInt("ID_usuario"),
+            rs.getInt("ID_rol"),
+            rs.getString("nombreUsuario"),
+            rs.getString("apUsuario"),
+            rs.getString("amUsuario"),
+            rs.getString("correoUsuario"),
+            rs.getString("contrasenaUsuario"),
+            rs.getString("telefonoUsuario"),
+            rs.getObject("fechaRegistroUsuario", LocalDate.class),
+            rs.getString("estadoUsuario"));
+
+    public List<Usuario> listarUsuarios() {
+        return jdbc.query("SELECT * FROM Usuarios ORDER BY ID_usuario", MAPPER_USUARIO);
+    }
+
+    public Usuario buscarUsuario(int id) {
+        List<Usuario> resultado = jdbc.query("SELECT * FROM Usuarios WHERE ID_usuario = ?", MAPPER_USUARIO, id);
+        return resultado.isEmpty() ? null : resultado.get(0);
+    }
+
+    public boolean existeCorreoEnOtro(String correo, int id) {
+        String sql = "SELECT COUNT(*) FROM Usuarios WHERE LOWER(correoUsuario) = LOWER(?) AND ID_usuario <> ?";
+        return jdbc.queryForObject(sql, Integer.class, correo, id) > 0;
+    }
+
+    public Usuario crearUsuario(Usuario usuario) {
+        String sql = """
+                INSERT INTO Usuarios (ID_rol, nombreUsuario, apUsuario, amUsuario, correoUsuario,
+                                      contrasenaUsuario, telefonoUsuario, fechaRegistroUsuario, estadoUsuario)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING ID_usuario
+                """;
+        Integer id = jdbc.queryForObject(sql, Integer.class,
+                usuario.idRol(), usuario.nombreUsuario(), usuario.apUsuario(), usuario.amUsuario(),
+                usuario.correoUsuario(), usuario.contrasenaUsuario(), usuario.telefonoUsuario(),
+                usuario.fechaRegistroUsuario(), usuario.estadoUsuario());
+        return buscarUsuario(id);
+    }
+
+    public Usuario actualizarUsuario(Usuario usuario) {
+        String sql = """
+                UPDATE Usuarios
+                SET ID_rol = ?, nombreUsuario = ?, apUsuario = ?, amUsuario = ?, correoUsuario = ?,
+                    contrasenaUsuario = ?, telefonoUsuario = ?, fechaRegistroUsuario = ?, estadoUsuario = ?
+                WHERE ID_usuario = ?
+                """;
+        jdbc.update(sql,
+                usuario.idRol(), usuario.nombreUsuario(), usuario.apUsuario(), usuario.amUsuario(),
+                usuario.correoUsuario(), usuario.contrasenaUsuario(), usuario.telefonoUsuario(),
+                usuario.fechaRegistroUsuario(), usuario.estadoUsuario(), usuario.id());
+        return buscarUsuario(usuario.id());
     }
 }

@@ -2,41 +2,53 @@ package com.example.parcial3.services;
 
 import com.example.parcial3.dto.CreateAsignacionRequest;
 import com.example.parcial3.models.Asignacion;
+import com.example.parcial3.repositories.AsignacionRepository;
+import com.example.parcial3.repositories.SolicitudRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.util.List;
 
+// Lógica del módulo Asignaciones: valida los datos y le pide al repository que los guarde en la base de datos.
 @Service
-public class AsignacionService extends ServicioEnMemoria<Asignacion> {
+public class AsignacionService extends ServicioBase {
 
-    private final SolicitudService solicitudService;
+    private final AsignacionRepository asignacionRepository;
+    private final SolicitudRepository solicitudRepository;
 
-    public AsignacionService(SolicitudService solicitudService) {
-        this.solicitudService = solicitudService;
-        agregar(new Asignacion(nuevoId(), 1, LocalDate.parse("2026-10-15"), LocalDate.parse("2026-10-20"), "Entregar con cargadores y fundas", "Entregada"));
-        agregar(new Asignacion(nuevoId(), 2, LocalDate.parse("2026-10-28"), LocalDate.parse("2026-11-03"), "Entregar con cargador y Windows activado", "Entregada"));
-        agregar(new Asignacion(nuevoId(), 3, LocalDate.parse("2026-10-28"), LocalDate.parse("2026-11-05"), "Entregar con cargador y firma de recibido", "Entregada"));
-        agregar(new Asignacion(nuevoId(), 4, LocalDate.parse("2026-10-20"), LocalDate.parse("2026-11-08"), "Entregar con cargador y mochila", "Entregada"));
-        agregar(new Asignacion(nuevoId(), 5, LocalDate.parse("2026-11-10"), LocalDate.parse("2026-11-30"), "Entregar con teclado, mouse y cables", "Pendiente"));
+    // Inyección por constructor (también los repositories de las llaves foráneas para validarlas)
+    public AsignacionService(AsignacionRepository asignacionRepository, SolicitudRepository solicitudRepository) {
+        this.asignacionRepository = asignacionRepository;
+        this.solicitudRepository = solicitudRepository;
+    }
+
+    public List<Asignacion> listar() {
+        return asignacionRepository.listar();
+    }
+
+    // Regresa null si no existe (el controller responde 404)
+    public Asignacion buscarPorId(int id) {
+        return asignacionRepository.buscarPorId(id);
     }
 
     public Asignacion crear(CreateAsignacionRequest datos) {
         validar(datos);
-        return agregar(new Asignacion(nuevoId(), datos.idSolicitud(), datos.fechaAsignacion(), datos.fechaEntregaAsignacion(), datos.condicionesEntregaAsignacion(), datos.estadoAsignacion()));
+        return asignacionRepository.crear(datos);
     }
 
+    // Regresa null si el id no existe (el controller responde 404)
     public Asignacion actualizar(int id, CreateAsignacionRequest datos) {
-        if (buscarPorId(id) == null) {
+        if (asignacionRepository.buscarPorId(id) == null) {
             return null;
         }
         validar(datos);
-        return reemplazar(id, new Asignacion(id, datos.idSolicitud(), datos.fechaAsignacion(), datos.fechaEntregaAsignacion(), datos.condicionesEntregaAsignacion(), datos.estadoAsignacion()));
+        return asignacionRepository.actualizar(id, datos);
     }
 
+    // Revisa obligatorios y que las llaves foráneas existan (como una FOREIGN KEY); si algo falla responde 400
     private void validar(CreateAsignacionRequest datos) {
         exigir(datos.fechaAsignacion() != null, "El campo fechaAsignacion es obligatorio");
         exigirTexto(datos.condicionesEntregaAsignacion(), "condicionesEntregaAsignacion");
         exigirTexto(datos.estadoAsignacion(), "estadoAsignacion");
-        exigir(solicitudService.buscarPorId(datos.idSolicitud()) != null, "No existe el registro con ID_solicitud " + datos.idSolicitud());
+        exigir(solicitudRepository.buscarPorId(datos.idSolicitud()) != null, "No existe el registro con ID_solicitud " + datos.idSolicitud());
     }
 }

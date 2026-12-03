@@ -14,5 +14,5 @@ public record Historial(
         String descripcionMovimiento,
         String ubicacionAnterior,
         String ubicacionNueva
-) implements ConId {
+) {
 }

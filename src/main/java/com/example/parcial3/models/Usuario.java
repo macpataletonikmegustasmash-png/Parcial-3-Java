@@ -18,5 +18,5 @@ public record Usuario(
         String telefonoUsuario,
         LocalDate fechaRegistroUsuario,
         String estadoUsuario
-) implements ConId {
+) {
 }

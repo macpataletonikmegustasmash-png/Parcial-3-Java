@@ -7,5 +7,5 @@ public record Categoria(
         String nombreCategoria,
         String descripcionCategoria,
         String estadoCategoria
-) implements ConId {
+) {
 }

@@ -8,5 +8,5 @@ public record Donador(
         String calleDonador,
         int numeroDonador,
         int cpDonador
-) implements ConId {
+) {
 }

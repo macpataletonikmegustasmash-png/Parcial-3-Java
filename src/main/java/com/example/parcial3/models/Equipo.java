@@ -20,5 +20,5 @@ public record Equipo(
         String osEquipo,
         LocalDate fechaRegistroEquipo,
         String estadoEquipo
-) implements ConId {
+) {
 }

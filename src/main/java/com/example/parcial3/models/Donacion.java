@@ -13,5 +13,5 @@ public record Donacion(
         String tipoEntregaDonacion,
         String observacionesDonacion,
         String estadoDonacion
-) implements ConId {
+) {
 }

@@ -13,5 +13,5 @@ public record Diagnostico(
         String estadoDiagnostico,
         String reparacionDiagnostico,
         String observacionesDiagnostico
-) implements ConId {
+) {
 }

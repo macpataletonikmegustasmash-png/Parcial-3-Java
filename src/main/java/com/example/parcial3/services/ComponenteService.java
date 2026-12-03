@@ -2,35 +2,46 @@ package com.example.parcial3.services;
 
 import com.example.parcial3.dto.CreateComponenteRequest;
 import com.example.parcial3.models.Componente;
+import com.example.parcial3.repositories.ComponenteRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+// Lógica del módulo Componentes: valida los datos y le pide al repository que los guarde en la base de datos.
 @Service
-public class ComponenteService extends ServicioEnMemoria<Componente> {
+public class ComponenteService extends ServicioBase {
 
-    public ComponenteService() {
-        agregar(new Componente(nuevoId(), "Memoria RAM", "Kingston", "KVR26S19S8/8", "Módulo SO-DIMM DDR4 de 8 GB a 2666 MHz para laptop", 450, "Disponible"));
-        agregar(new Componente(nuevoId(), "Disco SSD", "Kingston", "A400 480GB", "Unidad de estado sólido SATA de 480 GB", 520, "Disponible"));
-        agregar(new Componente(nuevoId(), "Batería para laptop", "Acer", "AL15A32", "Batería de ion de litio de 4 celdas para Aspire", 780, "Pocas piezas"));
-        agregar(new Componente(nuevoId(), "Pantalla LCD", "LG", "LP156WH", "Display para laptop de 15.6 pulgadas", 1150, "Disponible"));
-        agregar(new Componente(nuevoId(), "Teclado", "Dell", "KB216", "Teclado USB en español para equipo de escritorio", 350, "Agotado"));
+    private final ComponenteRepository componenteRepository;
+
+    // Inyección por constructor
+    public ComponenteService(ComponenteRepository componenteRepository) {
+        this.componenteRepository = componenteRepository;
+    }
+
+    public List<Componente> listar() {
+        return componenteRepository.listar();
+    }
+
+    // Regresa null si no existe (el controller responde 404)
+    public Componente buscarPorId(int id) {
+        return componenteRepository.buscarPorId(id);
     }
 
     public Componente crear(CreateComponenteRequest datos) {
         validar(datos);
-        return agregar(new Componente(nuevoId(), datos.nombreComponente(), datos.marcaComponente(), datos.modeloComponente(), datos.descripcionComponente(), datos.precioComponente(), datos.existenciaComponente()));
+        return componenteRepository.crear(datos);
     }
 
-
+    // Regresa null si el id no existe (el controller responde 404)
     public Componente actualizar(int id, CreateComponenteRequest datos) {
-        if (buscarPorId(id) == null) {
+        if (componenteRepository.buscarPorId(id) == null) {
             return null;
         }
         validar(datos);
-        return reemplazar(id, new Componente(id, datos.nombreComponente(), datos.marcaComponente(), datos.modeloComponente(), datos.descripcionComponente(), datos.precioComponente(), datos.existenciaComponente()));
+        return componenteRepository.actualizar(id, datos);
     }
 
+    // Revisa obligatorios; si algo falla responde 400
     private void validar(CreateComponenteRequest datos) {
         exigirTexto(datos.nombreComponente(), "nombreComponente");
         exigirTexto(datos.marcaComponente(), "marcaComponente");

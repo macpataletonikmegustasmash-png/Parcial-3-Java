@@ -12,11 +12,6 @@ public abstract class ServicioBase {
         }
     }
 
-    // (Se borra en el PR de A, cuando ya ningún service lo use)
-    protected void exigirTexto(String valor, String campo) {
-        exigir(valor != null && !valor.isBlank(), "El campo " + campo + " es obligatorio");
-    }
-
     // 404: el registro que se pidió no existe
     protected void exigirExiste(Object registro, String mensaje) {
         if (registro == null) {

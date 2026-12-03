@@ -21,25 +21,17 @@ public class DonadorService extends ServicioBase {
     }
 
     public Donador buscarPorId(int id) {
-        return donadorRepository.buscarPorId(id);
+        Donador donador = donadorRepository.buscarPorId(id);
+        exigirExiste(donador, "No existe el donador " + id);
+        return donador;
     }
 
     public Donador crear(CreateDonadorRequest datos) {
-        validar(datos);
         return donadorRepository.crear(datos);
     }
 
     public Donador actualizar(int id, CreateDonadorRequest datos) {
-        if (donadorRepository.buscarPorId(id) == null) {
-            return null;
-        }
-        validar(datos);
+        buscarPorId(id);
         return donadorRepository.actualizar(id, datos);
-    }
-
-    private void validar(CreateDonadorRequest datos) {
-        exigirTexto(datos.tipoDonador(), "tipoDonador");
-        exigirTexto(datos.calleDonador(), "calleDonador");
-        exigir(datos.cpDonador() >= 10000 && datos.cpDonador() <= 99999, "El código postal debe tener 5 dígitos");
     }
 }

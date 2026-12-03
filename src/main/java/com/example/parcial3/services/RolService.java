@@ -21,25 +21,17 @@ public class RolService extends ServicioBase {
     }
 
     public Rol buscarPorId(int id) {
-        return rolRepository.buscarPorId(id);
+        Rol rol = rolRepository.buscarPorId(id);
+        exigirExiste(rol, "No existe el rol " + id);
+        return rol;
     }
 
     public Rol crear(CreateRolRequest datos) {
-        validar(datos);
         return rolRepository.crear(datos);
     }
 
     public Rol actualizar(int id, CreateRolRequest datos) {
-        if (rolRepository.buscarPorId(id) == null) {
-            return null;
-        }
-        validar(datos);
+        buscarPorId(id);
         return rolRepository.actualizar(id, datos);
-    }
-
-    private void validar(CreateRolRequest datos) {
-        exigirTexto(datos.nombreRol(), "nombreRol");
-        exigirTexto(datos.descripcionRol(), "descripcionRol");
-        exigirTexto(datos.estadoRol(), "estadoRol");
     }
 }

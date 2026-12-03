@@ -21,25 +21,17 @@ public class CategoriaService extends ServicioBase {
     }
 
     public Categoria buscarPorId(int id) {
-        return categoriaRepository.buscarPorId(id);
+        Categoria categoria = categoriaRepository.buscarPorId(id);
+        exigirExiste(categoria, "No existe la categoría " + id);
+        return categoria;
     }
 
     public Categoria crear(CreateCategoriaRequest datos) {
-        validar(datos);
         return categoriaRepository.crear(datos);
     }
 
     public Categoria actualizar(int id, CreateCategoriaRequest datos) {
-        if (categoriaRepository.buscarPorId(id) == null) {
-            return null;
-        }
-        validar(datos);
+        buscarPorId(id);
         return categoriaRepository.actualizar(id, datos);
-    }
-
-    private void validar(CreateCategoriaRequest datos) {
-        exigirTexto(datos.nombreCategoria(), "nombreCategoria");
-        exigirTexto(datos.descripcionCategoria(), "descripcionCategoria");
-        exigirTexto(datos.estadoCategoria(), "estadoCategoria");
     }
 }

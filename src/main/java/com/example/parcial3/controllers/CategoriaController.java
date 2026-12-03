@@ -3,6 +3,7 @@ package com.example.parcial3.controllers;
 import com.example.parcial3.dto.CreateCategoriaRequest;
 import com.example.parcial3.models.Categoria;
 import com.example.parcial3.services.CategoriaService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,40 +22,27 @@ public class CategoriaController {
 
     private final CategoriaService categoriaService;
 
-    // Inyección de dependencias por constructor: Spring nos pasa los services
     public CategoriaController(CategoriaService categoriaService) {
         this.categoriaService = categoriaService;
     }
 
-    // GET /api/categorias -> 200 con la lista (vacía si no hay registros)
     @GetMapping
     public List<Categoria> listar() {
         return categoriaService.listar();
     }
 
-    // GET /api/categorias/{id} -> 200 con el registro, o 404 si no existe
     @GetMapping("/{id}")
-    public ResponseEntity<Categoria> buscarPorId(@PathVariable int id) {
-        Categoria registro = categoriaService.buscarPorId(id);
-        if (registro == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(registro);
+    public Categoria buscarPorId(@PathVariable int id) {
+        return categoriaService.buscarPorId(id);
     }
 
-    // POST /api/categorias -> 201 con el registro creado (400 si los datos no son válidos)
     @PostMapping
-    public ResponseEntity<Categoria> crear(@RequestBody CreateCategoriaRequest datos) {
+    public ResponseEntity<Categoria> crear(@Valid @RequestBody CreateCategoriaRequest datos) {
         return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.crear(datos));
     }
 
-    // PUT /api/categorias/{id} -> 200 con el registro editado, o 404 si no existe
     @PutMapping("/{id}")
-    public ResponseEntity<Categoria> actualizar(@PathVariable int id, @RequestBody CreateCategoriaRequest datos) {
-        Categoria actualizado = categoriaService.actualizar(id, datos);
-        if (actualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(actualizado);
+    public Categoria actualizar(@PathVariable int id, @Valid @RequestBody CreateCategoriaRequest datos) {
+        return categoriaService.actualizar(id, datos);
     }
 }

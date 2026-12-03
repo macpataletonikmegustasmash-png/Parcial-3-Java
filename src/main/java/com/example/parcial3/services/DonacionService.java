@@ -24,7 +24,9 @@ public class DonacionService extends ServicioBase {
     }
 
     public Donacion buscarPorId(int id) {
-        return donacionRepository.buscarPorId(id);
+        Donacion donacion = donacionRepository.buscarPorId(id);
+        exigirExiste(donacion, "No existe la donación " + id);
+        return donacion;
     }
 
     public Donacion crear(CreateDonacionRequest datos) {
@@ -33,17 +35,12 @@ public class DonacionService extends ServicioBase {
     }
 
     public Donacion actualizar(int id, CreateDonacionRequest datos) {
-        if (donacionRepository.buscarPorId(id) == null) {
-            return null;
-        }
+        buscarPorId(id);
         validar(datos);
         return donacionRepository.actualizar(id, datos);
     }
 
     private void validar(CreateDonacionRequest datos) {
-        exigir(datos.fechaDonacion() != null, "El campo fechaDonacion es obligatorio");
-        exigirTexto(datos.tipoEntregaDonacion(), "tipoEntregaDonacion");
-        exigirTexto(datos.estadoDonacion(), "estadoDonacion");
-        exigir(donadorRepository.buscarPorId(datos.idDonador()) != null, "No existe el registro con ID_donador " + datos.idDonador());
+        exigir(donadorRepository.buscarPorId(datos.idDonador()) != null, "No existe el donador " + datos.idDonador());
     }
 }

@@ -27,10 +27,13 @@ public class EquipoService extends ServicioBase {
     }
 
     public Equipo buscarPorId(int id) {
-        return equipoRepository.buscarPorId(id);
+        Equipo equipo = equipoRepository.buscarPorId(id);
+        exigirExiste(equipo, "No existe el equipo " + id);
+        return equipo;
     }
 
     public List<Equipo> listarPorDonacion(int idDonacion) {
+        exigirExiste(donacionRepository.buscarPorId(idDonacion), "No existe la donación " + idDonacion);
         return equipoRepository.listarPorDonacion(idDonacion);
     }
 
@@ -40,24 +43,13 @@ public class EquipoService extends ServicioBase {
     }
 
     public Equipo actualizar(int id, CreateEquipoRequest datos) {
-        if (equipoRepository.buscarPorId(id) == null) {
-            return null;
-        }
+        buscarPorId(id);
         validar(datos);
         return equipoRepository.actualizar(id, datos);
     }
 
     private void validar(CreateEquipoRequest datos) {
-        exigirTexto(datos.marcaEquipo(), "marcaEquipo");
-        exigirTexto(datos.modeloEquipo(), "modeloEquipo");
-        exigirTexto(datos.numeroSerieEquipo(), "numeroSerieEquipo");
-        exigirTexto(datos.procesadorEquipo(), "procesadorEquipo");
-        exigirTexto(datos.memoriaRamEquipo(), "memoriaRamEquipo");
-        exigirTexto(datos.almacenamientoEquipo(), "almacenamientoEquipo");
-        exigirTexto(datos.osEquipo(), "osEquipo");
-        exigir(datos.fechaRegistroEquipo() != null, "El campo fechaRegistroEquipo es obligatorio");
-        exigirTexto(datos.estadoEquipo(), "estadoEquipo");
-        exigir(donacionRepository.buscarPorId(datos.idDonacion()) != null, "No existe el registro con ID_donacion " + datos.idDonacion());
-        exigir(categoriaRepository.buscarPorId(datos.idCategoria()) != null, "No existe el registro con ID_categoria " + datos.idCategoria());
+        exigir(donacionRepository.buscarPorId(datos.idDonacion()) != null, "No existe la donación " + datos.idDonacion());
+        exigir(categoriaRepository.buscarPorId(datos.idCategoria()) != null, "No existe la categoría " + datos.idCategoria());
     }
 }

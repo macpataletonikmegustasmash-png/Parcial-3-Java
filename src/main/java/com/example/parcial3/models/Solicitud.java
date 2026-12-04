@@ -13,5 +13,5 @@ public record Solicitud(
         String prioridadSolicitud,
         String estadoSolicitud,
         String observacionesSolicitud
-) implements ConId {
+) {
 }

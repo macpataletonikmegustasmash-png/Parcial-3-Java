@@ -13,5 +13,5 @@ public record Reparacion(
         int costoEstimadoReparacion,
         Integer costoFinalReparacion,
         String estadoReparacion
-) implements ConId {
+) {
 }

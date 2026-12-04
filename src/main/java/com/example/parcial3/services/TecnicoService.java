@@ -2,34 +2,36 @@ package com.example.parcial3.services;
 
 import com.example.parcial3.dto.CreateTecnicoRequest;
 import com.example.parcial3.models.Tecnico;
+import com.example.parcial3.repositories.TecnicoRepository;
 import org.springframework.stereotype.Service;
 
-@Service
-public class TecnicoService extends ServicioEnMemoria<Tecnico> {
+import java.util.List;
 
-    public TecnicoService() {
-        agregar(new Tecnico(nuevoId(), "Hardware de laptops", "Disponible"));
-        agregar(new Tecnico(nuevoId(), "Computadoras de escritorio", "Ocupado"));
-        agregar(new Tecnico(nuevoId(), "Tabletas y celulares", "Disponible"));
-        agregar(new Tecnico(nuevoId(), "Pantallas", "Disponible"));
-        agregar(new Tecnico(nuevoId(), "Software y sistemas", "Disponible"));
+@Service
+public class TecnicoService extends ServicioBase {
+
+    private final TecnicoRepository tecnicoRepository;
+
+    public TecnicoService(TecnicoRepository tecnicoRepository) {
+        this.tecnicoRepository = tecnicoRepository;
+    }
+
+    public List<Tecnico> listar() {
+        return tecnicoRepository.listar();
+    }
+
+    public Tecnico buscarPorId(int id) {
+        Tecnico tecnico = tecnicoRepository.buscarPorId(id);
+        exigirExiste(tecnico, "No existe el técnico " + id);
+        return tecnico;
     }
 
     public Tecnico crear(CreateTecnicoRequest datos) {
-        validar(datos);
-        return agregar(new Tecnico(nuevoId(), datos.especialidadTecnico(), datos.disponibilidadTecnico()));
+        return tecnicoRepository.crear(datos);
     }
 
     public Tecnico actualizar(int id, CreateTecnicoRequest datos) {
-        if (buscarPorId(id) == null) {
-            return null;
-        }
-        validar(datos);
-        return reemplazar(id, new Tecnico(id, datos.especialidadTecnico(), datos.disponibilidadTecnico()));
-    }
-
-    private void validar(CreateTecnicoRequest datos) {
-        exigirTexto(datos.especialidadTecnico(), "especialidadTecnico");
-        exigirTexto(datos.disponibilidadTecnico(), "disponibilidadTecnico");
+        buscarPorId(id);
+        return tecnicoRepository.actualizar(id, datos);
     }
 }

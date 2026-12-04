@@ -8,5 +8,5 @@ public record DetalleComponente(
         @JsonProperty("ID_reparacion") int idReparacion,
         int cantidadUtilizadaDetalle,
         int costoUnitarioDetalle
-) implements ConId {
+) {
 }

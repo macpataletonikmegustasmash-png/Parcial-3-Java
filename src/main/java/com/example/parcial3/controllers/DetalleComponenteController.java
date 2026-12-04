@@ -3,6 +3,7 @@ package com.example.parcial3.controllers;
 import com.example.parcial3.dto.CreateDetalleComponenteRequest;
 import com.example.parcial3.models.DetalleComponente;
 import com.example.parcial3.services.DetalleComponenteService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,25 +32,17 @@ public class DetalleComponenteController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DetalleComponente> buscarPorId(@PathVariable int id) {
-        DetalleComponente registro = detalleComponenteService.buscarPorId(id);
-        if (registro == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(registro);
+    public DetalleComponente buscarPorId(@PathVariable int id) {
+        return detalleComponenteService.buscarPorId(id);
     }
 
     @PostMapping
-    public ResponseEntity<DetalleComponente> crear(@RequestBody CreateDetalleComponenteRequest datos) {
+    public ResponseEntity<DetalleComponente> crear(@Valid @RequestBody CreateDetalleComponenteRequest datos) {
         return ResponseEntity.status(HttpStatus.CREATED).body(detalleComponenteService.crear(datos));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DetalleComponente> actualizar(@PathVariable int id, @RequestBody CreateDetalleComponenteRequest datos) {
-        DetalleComponente actualizado = detalleComponenteService.actualizar(id, datos);
-        if (actualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(actualizado);
+    public DetalleComponente actualizar(@PathVariable int id, @Valid @RequestBody CreateDetalleComponenteRequest datos) {
+        return detalleComponenteService.actualizar(id, datos);
     }
 }

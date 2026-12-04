@@ -5,6 +5,7 @@ import com.example.parcial3.models.DetalleComponente;
 import com.example.parcial3.models.Reparacion;
 import com.example.parcial3.services.DetalleComponenteService;
 import com.example.parcial3.services.ReparacionService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,33 +36,22 @@ public class ReparacionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Reparacion> buscarPorId(@PathVariable int id) {
-        Reparacion registro = reparacionService.buscarPorId(id);
-        if (registro == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(registro);
+    public Reparacion buscarPorId(@PathVariable int id) {
+        return reparacionService.buscarPorId(id);
     }
 
     @PostMapping
-    public ResponseEntity<Reparacion> crear(@RequestBody CreateReparacionRequest datos) {
+    public ResponseEntity<Reparacion> crear(@Valid @RequestBody CreateReparacionRequest datos) {
         return ResponseEntity.status(HttpStatus.CREATED).body(reparacionService.crear(datos));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Reparacion> actualizar(@PathVariable int id, @RequestBody CreateReparacionRequest datos) {
-        Reparacion actualizado = reparacionService.actualizar(id, datos);
-        if (actualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(actualizado);
+    public Reparacion actualizar(@PathVariable int id, @Valid @RequestBody CreateReparacionRequest datos) {
+        return reparacionService.actualizar(id, datos);
     }
 
     @GetMapping("/{id}/componentes")
-    public ResponseEntity<List<DetalleComponente>> listarComponentes(@PathVariable int id) {
-        if (reparacionService.buscarPorId(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(detalleComponenteService.listarPorReparacion(id));
+    public List<DetalleComponente> listarComponentes(@PathVariable int id) {
+        return detalleComponenteService.listarPorReparacion(id);
     }
 }

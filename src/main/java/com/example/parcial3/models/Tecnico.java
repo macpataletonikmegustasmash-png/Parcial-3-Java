@@ -4,5 +4,5 @@ public record Tecnico(
         int id,
         String especialidadTecnico,
         String disponibilidadTecnico
-) implements ConId {
+) {
 }

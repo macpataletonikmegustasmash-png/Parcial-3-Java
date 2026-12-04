@@ -3,6 +3,7 @@ package com.example.parcial3.controllers;
 import com.example.parcial3.dto.CreateAsignacionRequest;
 import com.example.parcial3.models.Asignacion;
 import com.example.parcial3.services.AsignacionService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,25 +32,17 @@ public class AsignacionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Asignacion> buscarPorId(@PathVariable int id) {
-        Asignacion registro = asignacionService.buscarPorId(id);
-        if (registro == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(registro);
+    public Asignacion buscarPorId(@PathVariable int id) {
+        return asignacionService.buscarPorId(id);
     }
 
     @PostMapping
-    public ResponseEntity<Asignacion> crear(@RequestBody CreateAsignacionRequest datos) {
+    public ResponseEntity<Asignacion> crear(@Valid @RequestBody CreateAsignacionRequest datos) {
         return ResponseEntity.status(HttpStatus.CREATED).body(asignacionService.crear(datos));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Asignacion> actualizar(@PathVariable int id, @RequestBody CreateAsignacionRequest datos) {
-        Asignacion actualizado = asignacionService.actualizar(id, datos);
-        if (actualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(actualizado);
+    public Asignacion actualizar(@PathVariable int id, @Valid @RequestBody CreateAsignacionRequest datos) {
+        return asignacionService.actualizar(id, datos);
     }
 }

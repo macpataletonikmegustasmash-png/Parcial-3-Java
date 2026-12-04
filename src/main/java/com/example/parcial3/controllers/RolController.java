@@ -5,6 +5,7 @@ import com.example.parcial3.models.Rol;
 import com.example.parcial3.security.RequiereRol;
 import com.example.parcial3.security.Roles;
 import com.example.parcial3.services.RolService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,44 +24,31 @@ public class RolController {
 
     private final RolService rolService;
 
-    // Inyección de dependencias por constructor: Spring nos pasa los services
     public RolController(RolService rolService) {
         this.rolService = rolService;
     }
 
-    // GET /api/roles -> 200 con la lista (vacía si no hay registros)
     @GetMapping
     @RequiereRol(Roles.ADMIN)
     public List<Rol> listar() {
         return rolService.listar();
     }
 
-    // GET /api/roles/{id} -> 200 con el registro, o 404 si no existe
     @GetMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<Rol> buscarPorId(@PathVariable int id) {
-        Rol registro = rolService.buscarPorId(id);
-        if (registro == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(registro);
+    public Rol buscarPorId(@PathVariable int id) {
+        return rolService.buscarPorId(id);
     }
 
-    // POST /api/roles -> 201 con el registro creado (400 si los datos no son válidos)
     @PostMapping
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<Rol> crear(@RequestBody CreateRolRequest datos) {
+    public ResponseEntity<Rol> crear(@Valid @RequestBody CreateRolRequest datos) {
         return ResponseEntity.status(HttpStatus.CREATED).body(rolService.crear(datos));
     }
 
-    // PUT /api/roles/{id} -> 200 con el registro editado, o 404 si no existe
     @PutMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<Rol> actualizar(@PathVariable int id, @RequestBody CreateRolRequest datos) {
-        Rol actualizado = rolService.actualizar(id, datos);
-        if (actualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(actualizado);
+    public Rol actualizar(@PathVariable int id, @Valid @RequestBody CreateRolRequest datos) {
+        return rolService.actualizar(id, datos);
     }
 }

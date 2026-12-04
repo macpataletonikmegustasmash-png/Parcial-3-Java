@@ -5,5 +5,5 @@ public record Beneficiario(
         String tipoBeneficiario,
         String institucionBeneficiario,
         String necesidadBeneficiario
-) implements ConId {
+) {
 }

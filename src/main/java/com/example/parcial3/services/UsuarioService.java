@@ -15,7 +15,7 @@ import java.util.List;
 public class UsuarioService extends ServicioBase {
 
     private static final List<String> ROLES_CON_MODULO = List.of("donador", "tecnico", "beneficiario");
-    private static final List<String> ESTADOS = List.of("activo", "baja");
+    private static final String ROL_CON_MODULO = "Ese rol se registra desde su propio módulo";
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
@@ -31,13 +31,16 @@ public class UsuarioService extends ServicioBase {
     }
 
     public Usuario buscarPorId(int id) {
-        return usuarioRepository.buscarUsuario(id);
+        Usuario usuario = usuarioRepository.buscarUsuario(id);
+        exigirExiste(usuario, "No existe el usuario " + id);
+        return usuario;
     }
 
     public Usuario crear(CreateUsuarioRequest datos) {
         validar(datos, 0);
-        exigirTexto(datos.contrasenaUsuario(), "contrasenaUsuario");
-        exigir(!tieneModulo(datos.idRol()), "Ese rol se registra desde su propio módulo");
+        exigir(datos.contrasenaUsuario() != null && !datos.contrasenaUsuario().isBlank(),
+                "El campo contrasenaUsuario es obligatorio");
+        exigir(!tieneModulo(datos.idRol()), ROL_CON_MODULO);
         LocalDate fecha = datos.fechaRegistroUsuario() != null ? datos.fechaRegistroUsuario() : LocalDate.now();
         return usuarioRepository.crearUsuario(new Usuario(0, datos.idRol(), datos.nombreUsuario(), datos.apUsuario(),
                 datos.amUsuario(), datos.correoUsuario().trim().toLowerCase(),
@@ -45,15 +48,12 @@ public class UsuarioService extends ServicioBase {
     }
 
     public Usuario actualizar(int id, CreateUsuarioRequest datos) {
-        Usuario actual = usuarioRepository.buscarUsuario(id);
-        if (actual == null) {
-            return null;
-        }
+        Usuario actual = buscarPorId(id);
         validar(datos, id);
         if (tieneModulo(actual.idRol())) {
             exigir(datos.idRol() == actual.idRol(), "El rol de este usuario se maneja desde su propio módulo");
         } else {
-            exigir(!tieneModulo(datos.idRol()), "Ese rol se registra desde su propio módulo");
+            exigir(!tieneModulo(datos.idRol()), ROL_CON_MODULO);
         }
         String contrasena = datos.contrasenaUsuario() == null || datos.contrasenaUsuario().isBlank()
                 ? actual.contrasenaUsuario()
@@ -70,13 +70,10 @@ public class UsuarioService extends ServicioBase {
     }
 
     private void validar(CreateUsuarioRequest datos, int idActual) {
-        exigirTexto(datos.nombreUsuario(), "nombreUsuario");
-        exigirTexto(datos.apUsuario(), "apUsuario");
-        exigirTexto(datos.amUsuario(), "amUsuario");
-        exigirTexto(datos.correoUsuario(), "correoUsuario");
-        exigirTexto(datos.telefonoUsuario(), "telefonoUsuario");
-        exigir(ESTADOS.contains(datos.estadoUsuario()), "El estado debe ser activo o baja");
-        exigir(rolRepository.buscarPorId(datos.idRol()) != null, "No existe el registro con ID_rol " + datos.idRol());
+        exigir(rolRepository.buscarPorId(datos.idRol()) != null, "No existe el rol " + datos.idRol());
+        if (datos.contrasenaUsuario() != null && !datos.contrasenaUsuario().isBlank()) {
+            exigir(datos.contrasenaUsuario().length() >= 6, "La contraseña debe tener al menos 6 caracteres");
+        }
         exigir(!usuarioRepository.existeCorreoEnOtro(datos.correoUsuario().trim(), idActual),
                 "Ya existe un usuario con ese correo");
     }

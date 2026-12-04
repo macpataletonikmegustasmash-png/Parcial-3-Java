@@ -25,10 +25,15 @@ public class HistorialService extends ServicioBase {
     }
 
     public Historial buscarPorId(int id) {
-        return historialRepository.buscarPorId(id);
+        Historial historial = historialRepository.buscarPorId(id);
+        exigirExiste(historial, "No existe el movimiento de historial " + id);
+        return historial;
     }
 
+    // Del movimiento más reciente al más antiguo: la base de datos los da en orden de fecha
+    // e insertFirst los va dejando al revés
     public List<Historial> listarPorEquipo(int idEquipo) {
+        exigirExiste(equipoRepository.buscarPorId(idEquipo), "No existe el equipo " + idEquipo);
         DoublyLinkedList<Historial> movimientos = new DoublyLinkedList<>();
         for (Historial movimiento : historialRepository.listarPorEquipo(idEquipo)) {
             movimientos.insertFirst(movimiento);
@@ -42,19 +47,12 @@ public class HistorialService extends ServicioBase {
     }
 
     public Historial actualizar(int id, CreateHistorialRequest datos) {
-        if (historialRepository.buscarPorId(id) == null) {
-            return null;
-        }
+        buscarPorId(id);
         validar(datos);
         return historialRepository.actualizar(id, datos);
     }
 
     private void validar(CreateHistorialRequest datos) {
-        exigir(datos.fechaMovimiento() != null, "El campo fechaMovimiento es obligatorio");
-        exigirTexto(datos.tipoMovimiento(), "tipoMovimiento");
-        exigirTexto(datos.descripcionMovimiento(), "descripcionMovimiento");
-        exigirTexto(datos.ubicacionAnterior(), "ubicacionAnterior");
-        exigirTexto(datos.ubicacionNueva(), "ubicacionNueva");
-        exigir(equipoRepository.buscarPorId(datos.idEquipo()) != null, "No existe el registro con ID_equipo " + datos.idEquipo());
+        exigir(equipoRepository.buscarPorId(datos.idEquipo()) != null, "No existe el equipo " + datos.idEquipo());
     }
 }
